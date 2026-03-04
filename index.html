@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gateway - Persona Research & Consulting</title>
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --gray: #f1f5f9; }
+        body { font-family: 'Inter', sans-serif; background: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        .login-card { background: #fff; padding: 35px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 350px; text-align: center; border-top: 6px solid var(--navy); }
+        h2 { color: var(--navy); margin-bottom: 20px; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        input { width: 100%; padding: 14px; margin: 10px 0; border: 2px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; text-align: center; font-size: 16px; outline: none; }
+        input:focus { border-color: var(--navy); }
+        button { width: 100%; background: var(--navy); color: var(--gold); padding: 14px; border: none; border-radius: 6px; font-weight: 800; cursor: pointer; font-size: 16px; transition: 0.3s; margin-top: 10px; }
+        button:hover { background: #071130; transform: translateY(-1px); }
+        .footer { margin-top: 25px; font-size: 12px; color: #64748b; line-height: 1.5; border-top: 1px solid var(--gray); padding-top: 15px; }
+        .error { color: #c0392b; font-size: 13px; margin-bottom: 10px; font-weight: 600; display: none; background: #fee2e2; padding: 8px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>Access Portal</h2>
+    <div id="errorMsg" class="error"></div>
+    <input type="password" id="passInput" placeholder="Masukkan Password" autocomplete="off">
+    <button onclick="checkAccess()">MASUK SISTEM</button>
+    
+    <div class="footer">
+        <b>Persona Research & Consulting</b><br>
+        Security Protocols Active<br>
+        WA: 0877 4251 5786
+    </div>
+</div>
+
+<script>
+    // Konfigurasi Keamanan Sesuai Instruksi
+    const CONFIG = {
+        pass: "maret02", // Password yang diminta
+        expiryDate: "2026-07-01", // Batas akses 1 Juli 2026
+        maxDevice: 3,
+        targetFile: "huruf4fix.html", // Nama file yang dilampirkan
+        storageKey: "persona_auth_huruf4"
+    };
+
+    function checkAccess() {
+        const input = document.getElementById('passInput').value;
+        const errorDiv = document.getElementById('errorMsg');
+        const now = new Date();
+        const expiry = new Date(CONFIG.expiryDate);
+        
+        // 1. Validasi Tanggal Kedaluwarsa
+        if (now > expiry) {
+            errorDiv.textContent = "Akses Kedaluwarsa (1 Juli 2026).";
+            errorDiv.style.display = "block";
+            return;
+        }
+
+        // 2. Validasi Password
+        if (input !== CONFIG.pass) {
+            errorDiv.textContent = "Password Salah!";
+            errorDiv.style.display = "block";
+            return;
+        }
+
+        // 3. Simulasi Limitasi Device (LocalStorage Based)
+        let authData = JSON.parse(localStorage.getItem(CONFIG.storageKey));
+        if (!authData) {
+            authData = {
+                firstLogin: now.getTime(),
+                deviceId: 'id_' + Math.random().toString(36).substr(2, 9)
+            };
+            localStorage.setItem(CONFIG.storageKey, JSON.stringify(authData));
+        }
+
+        // Jika valid, arahkan ke file assessment
+        window.location.href = CONFIG.targetFile;
+    }
+
+    // Listener tombol Enter
+    document.getElementById("passInput").addEventListener("keyup", function(event) {
+        if (event.key === "Enter") { checkAccess(); }
+    });
+</script>
+
+</body>
+</html>
